@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Card Portal — Local Test Environment</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #0f172a; color: #fff; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    header span { font-size: 12px; color: #94a3b8; }
+    main { max-width: 980px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 290px; gap: 20px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); }
+    h2 { margin-top: 0; font-size: 16px; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    textarea { resize: vertical; min-height: 62px; }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    button { padding: 9px 18px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    #btn-save { background: #16a34a; color: #fff; }
+    #btn-new-entry { background: #4f46e5; color: #fff; }
+    #status-toast { display: none; margin-top: 12px; padding: 10px 14px; border-radius: 6px; background: #dcfce7; color: #14532d; font-weight: 600; }
+    .photo-preview { width: 160px; height: 206px; border: 2px dashed #94a3b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin: 10px auto; background: #fff; overflow: hidden; }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .saved-list { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 9px; text-align: left; }
+    th { background: #f8fafc; }
+    td img { width: 34px; height: 44px; object-fit: cover; border-radius: 3px; border: 1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student ID Card Entry Portal (Sample Test Page)</h1>
+    <span>Use this page to test automation &amp; Selector Picker safely</span>
+  </header>
+  <main>
+    <section class="card">
+      <h2>New Student Card Registration</h2>
+      <form id="student-form">
+        <div class="grid">
+          <div>
+            <label for="full_name">Full Name</label>
+            <input id="full_name" name="full_name" type="text" placeholder="Student full name" />
+          </div>
+          <div>
+            <label for="father_name">Father Name</label>
+            <input id="father_name" name="father_name" type="text" placeholder="Father / Guardian name" />
+          </div>
+          <div>
+            <label for="roll_number">Roll Number / ID</label>
+            <input id="roll_number" name="roll_number" type="text" placeholder="e.g. STD-101" />
+          </div>
+          <div>
+            <label for="student_class">Class / Program</label>
+            <select id="student_class" name="student_class">
+              <option value="">-- Select Class --</option>
+              <option value="9">Grade 9</option>
+              <option value="10">Grade 10</option>
+              <option value="11">1st Year</option>
+              <option value="12">2nd Year</option>
+              <option value="BS-CS">BS Computer Science</option>
+            </select>
+          </div>
+          <div>
+            <label for="section">Section</label>
+            <input id="section" name="section" type="text" placeholder="A / B / Morning" />
+          </div>
+          <div>
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" type="text" placeholder="0300-0000000" />
+          </div>
+          <div>
+            <label for="dob">Date of Birth</label>
+            <input id="dob" name="dob" type="date" />
+          </div>
+          <div>
+            <label for="student_photo">Student Photo (White BG)</label>
+            <input id="student_photo" name="student_photo" type="file" accept="image/*" />
+          </div>
+          <div class="full">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" placeholder="Street, City"></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-save" type="submit">Save Student Card</button>
+          <button id="btn-new-entry" type="button">New Entry / Reset Form</button>
+        </div>
+        <div id="status-toast"></div>
+      </form>
+    </section>
+
+    <aside class="card" style="text-align:center;">
+      <h2>Card Photo Preview</h2>
+      <div class="photo-preview" id="preview-box">No photo uploaded</div>
+      <div style="font-size:12px; color:#64748b;" id="photo-meta">Passport 35×45 mm recommended</div>
+    </aside>
+
+    <section class="card saved-list">
+      <h2>Saved Student Cards (<span id="saved-count">0</span>)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th><th>Roll #</th><th>Full Name</th><th>Father Name</th>
+            <th>Class</th><th>Section</th><th>Phone</th><th>DOB</th><th>Address</th>
+          </tr>
+        </thead>
+        <tbody id="saved-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    let currentPhotoDataUrl = "";
+    const photoInput = document.getElementById("student_photo");
+    const previewBox = document.getElementById("preview-box");
+    const photoMeta = document.getElementById("photo-meta");
+    const toast = document.getElementById("status-toast");
+    const tbody = document.getElementById("saved-tbody");
+    const savedCount = document.getElementById("saved-count");
+    let count = 0;
+
+    function resetForm() {
+      document.getElementById("student-form").reset();
+      currentPhotoDataUrl = "";
+      previewBox.innerHTML = "No photo uploaded";
+      photoMeta.textContent = "Passport 35×45 mm recommended";
+    }
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentPhotoDataUrl = e.target.result;
+        previewBox.innerHTML = `<img src="${currentPhotoDataUrl}" alt="Student" />`;
+        photoMeta.textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-new-entry").addEventListener("click", () => {
+      resetForm();
+      toast.style.display = "none";
+    });
+
+    document.getElementById("student-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      count += 1;
+      const tr = document.createElement("tr");
+      const imgHtml = currentPhotoDataUrl ? `<img src="${currentPhotoDataUrl}" />` : "-";
+      const clsSel = document.getElementById("student_class");
+      const clsText = clsSel.options[clsSel.selectedIndex]?.text || "";
+      tr.innerHTML = `
+        <td>${imgHtml}</td>
+        <td>${document.getElementById("roll_number").value}</td>
+        <td>${document.getElementById("full_name").value}</td>
+        <td>${document.getElementById("father_name").value}</td>
+        <td>${clsText}</td>
+        <td>${document.getElementById("section").value}</td>
+        <td>${document.getElementById("phone").value}</td>
+        <td>${document.getElementById("dob").value}</td>
+        <td>${document.getElementById("address").value}</td>
+      `;
+      tbody.prepend(tr);
+      savedCount.textContent = String(count);
+      toast.textContent = `Student card saved successfully! (Total: ${count})`;
+      toast.style.display = "block";
+    });
+  </script>
+</body>
+</html>

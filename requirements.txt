@@ -1,0 +1,10 @@
+PySide6>=6.7.0
+playwright>=1.46.0
+requests>=2.31.0
+openpyxl>=3.1.2
+Pillow>=10.3.0
+# Offline AI white-background removal (free, runs locally after 1-time model download)
+rembg>=2.0.59
+onnxruntime>=1.18.0
+# Build Windows .exe (optional for running from source)
+pyinstaller>=6.10.0

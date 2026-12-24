@@ -1,0 +1,72 @@
+name: Build Windows Installer & Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests & import check
+        run: |
+          python -m unittest discover -s tests -v
+          python -c "import PySide6, playwright, rembg, onnxruntime, openpyxl, PIL, requests; print('All imports OK')"
+
+      - name: Build Windows EXE with PyInstaller
+        run: pyinstaller --noconfirm --clean StudentCardAutomator.spec
+
+      - name: Create Windows Setup Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc installer.iss
+          if (-not (Test-Path "dist\installer\StudentCardAutomator-Setup.exe")) {
+            throw "Installer EXE was not created!"
+          }
+          Get-Item "dist\installer\StudentCardAutomator-Setup.exe" | Select-Object Name, Length
+
+      - name: Create Portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist\StudentCardAutomator\*" -DestinationPath "dist\StudentCardAutomator-Portable.zip" -Force
+
+      - name: Publish Direct Download Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Student Card Data Entry Automator v1.0.0
+          body: |
+            ### Download & Install on Windows
+            Click **`StudentCardAutomator-Setup.exe`** below to download and install the desktop app (creates a Desktop shortcut automatically — no Python needed).
+
+            - Portable version: **`StudentCardAutomator-Portable.zip`**
+            - Uses your installed **Google Chrome** or **Microsoft Edge** automatically.
+            - Includes sample data (`samples/sample_students.csv`) and a local test portal (`samples/sample_portal.html`).
+          files: |
+            dist/installer/StudentCardAutomator-Setup.exe
+            dist/StudentCardAutomator-Portable.zip
+          make_latest: "true"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
