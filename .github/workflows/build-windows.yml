@@ -26,10 +26,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run unit tests & import check
+      - name: Run unit tests, import check & GUI smoke test
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
         run: |
           python -m unittest discover -s tests -v
           python -c "import PySide6, playwright, rembg, onnxruntime, openpyxl, PIL, requests; print('All imports OK')"
+          python -c "from PySide6.QtWidgets import QApplication; from app.ui.main_window import MainWindow; app = QApplication([]); w = MainWindow(); w.show(); app.processEvents(); w.close(); print('GUI startup OK')"
 
       - name: Build Windows EXE with PyInstaller
         run: pyinstaller --noconfirm --clean StudentCardAutomator.spec
@@ -55,15 +59,15 @@ jobs:
       - name: Publish Direct Download Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Student Card Data Entry Automator v1.0.0
+          tag_name: v1.0.1
+          name: Student Card Data Entry Automator v1.0.1
           body: |
-            ### Download & Install on Windows
-            Click **`StudentCardAutomator-Setup.exe`** below to download and install the desktop app (creates a Desktop shortcut automatically — no Python needed).
+            ### Fixed in v1.0.1
+            - Fixed startup crash (`NameError: name 'copy' is not defined` in `main_window.py`).
+            - Added automated GUI startup smoke test during Windows build.
 
-            - Portable version: **`StudentCardAutomator-Portable.zip`**
-            - Uses your installed **Google Chrome** or **Microsoft Edge** automatically.
-            - Includes sample data (`samples/sample_students.csv`) and a local test portal (`samples/sample_portal.html`).
+            ### Download & Install on Windows
+            Click **`StudentCardAutomator-Setup.exe`** below to download and install (replaces v1.0.0 cleanly).
           files: |
             dist/installer/StudentCardAutomator-Setup.exe
             dist/StudentCardAutomator-Portable.zip

@@ -1,7 +1,7 @@
 [Setup]
 AppId={{8D6B67D9-1B2C-4F18-9A42-7C1234567890}
 AppName=Student Card Data Entry Automator
-AppVersion=1.0.0
+AppVersion=1.0.1
 AppPublisher=Student Card Automator
 DefaultDirName={autopf}\Student Card Automator
 DefaultGroupName=Student Card Automator
